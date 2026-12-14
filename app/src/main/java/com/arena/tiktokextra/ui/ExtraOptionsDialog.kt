@@ -111,7 +111,7 @@ object ExtraOptionsDialog {
             showFontPicker(activity, dark, bgColor, surfaceColor, textColor, secondary, dividerColor, accent) {
                 fontStatus.text = currentFontLabel()
                 // Auto-enable: importFont() already set enabled=true in prefs.
-                if (::fontSwitchRef.isInitialized && !fontSwitchRef.isChecked && Prefs.isFontEnabled()) {
+                if (!fontSwitchRef.isChecked && Prefs.isFontEnabled()) {
                     suppressFontToggle = true
                     fontSwitchRef.isChecked = true
                     suppressFontToggle = false
@@ -151,7 +151,7 @@ object ExtraOptionsDialog {
         val resetFontRow = makeActionRow(ctx, "Schriftart zurücksetzen", accent) {
             Prefs.clearFont()
             fontStatus.text = currentFontLabel()
-            if (::fontSwitchRef.isInitialized && fontSwitchRef.isChecked) {
+            if (fontSwitchRef.isChecked) {
                 suppressFontToggle = true
                 fontSwitchRef.isChecked = false
                 suppressFontToggle = false
