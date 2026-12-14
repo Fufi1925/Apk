@@ -1,0 +1,62 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Import uploaded project on first run
+        if: ${{ hashFiles('.project-source.tar.xz') != '' && github.event_name == 'push' }}
+        run: |
+          echo "04d6f7f9bb8c465206410f5889b37eb00712f9b36297d6fdcea151b94b09dd54  .project-source.tar.xz" | sha256sum -c
+          tar -xJf .project-source.tar.xz
+          git checkout -- .github/workflows/build.yml
+          gradle wrapper --gradle-version 8.9
+          chmod +x gradlew
+          rm .project-source.tar.xz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import TikTok Extra Mod Android project"
+          git push origin HEAD:main
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTokExtraMod-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
