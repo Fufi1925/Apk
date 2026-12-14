@@ -45,7 +45,14 @@ jobs:
           git push origin HEAD:main
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_MANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDK_MANAGER" ]; then
+            echo "Android SDK command-line tools not found under $SDK_ROOT"
+            exit 1
+          fi
+          "$SDK_MANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
